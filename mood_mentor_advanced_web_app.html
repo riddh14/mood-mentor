@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoodMentor Pro</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #00eaff;
+}
+
+.chatbox {
+    height: 350px;
+    overflow-y: auto;
+    background: #1c1c1c;
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.msg {
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 10px;
+    max-width: 70%;
+}
+
+.user { background: #00adb5; margin-left: auto; }
+.bot { background: #333; }
+
+.input-area {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 10px;
+    background: #00adb5;
+    color: white;
+    cursor: pointer;
+}
+
+.moods {
+    text-align: center;
+    margin: 15px 0;
+}
+
+.moods span {
+    font-size: 24px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+.card {
+    background: #1c1c1c;
+    padding: 15px;
+    border-radius: 15px;
+    margin-top: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🧠 MoodMentor Pro</h1>
+
+    <div class="chatbox" id="chatbox"></div>
+
+    <div class="input-area">
+        <input id="input" placeholder="How are you feeling?">
+        <button onclick="sendMessage()">Send</button>
+        <button onclick="startVoice()">🎤</button>
+    </div>
+
+    <div class="moods">
+        <span onclick="quickMood('happy')">😊</span>
+        <span onclick="quickMood('sad')">😔</span>
+        <span onclick="quickMood('angry')">😡</span>
+        <span onclick="quickMood('stress')">😣</span>
+    </div>
+
+    <div class="card">
+        <h3>📊 Mood History</h3>
+        <ul id="history"></ul>
+    </div>
+
+</div>
+
+<script>
+let moodHistory = JSON.parse(localStorage.getItem("moods")) || [];
+
+function sendMessage(text=null) {
+    let input = text || document.getElementById("input").value;
+    if (!input) return;
+
+    addMessage(input, "user");
+
+    let mood = detectMood(input.toLowerCase());
+    moodHistory.push(mood);
+    localStorage.setItem("moods", JSON.stringify(moodHistory));
+
+    let response = generateResponse(mood);
+
+    setTimeout(()=>addMessage(response, "bot"), 500);
+    updateHistory();
+
+    document.getElementById("input").value = "";
+}
+
+function addMessage(msg, type) {
+    let div = document.createElement("div");
+    div.className = "msg " + type;
+    div.innerText = msg;
+    document.getElementById("chatbox").appendChild(div);
+}
+
+function detectMood(input) {
+    if (input.includes("sad")) return "😔 Sad";
+    if (input.includes("angry")) return "😡 Angry";
+    if (input.includes("stress") || input.includes("tired")) return "😣 Stressed";
+    if (input.includes("happy") || input.includes("good")) return "😊 Happy";
+    return "😐 Neutral";
+}
+
+function generateResponse(mood) {
+    switch(mood) {
+        case "😔 Sad": return "You're not alone 💙 Try music or talking to a friend.";
+        case "😡 Angry": return "Take deep breaths. Pause before reacting.";
+        case "😣 Stressed": return "Try a 5-minute break or walk 🚶";
+        case "😊 Happy": return "Awesome! Keep the vibe going ✨";
+        default: return "Tell me more...";
+    }
+}
+
+function quickMood(mood) {
+    sendMessage(mood);
+}
+
+function updateHistory() {
+    let list = document.getElementById("history");
+    list.innerHTML = "";
+    moodHistory.slice(-5).forEach(m => {
+        let li = document.createElement("li");
+        li.innerText = m;
+        list.appendChild(li);
+    });
+}
+
+// Voice Input
+function startVoice() {
+    let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        let text = event.results[0][0].transcript;
+        sendMessage(text);
+    }
+}
+
+updateHistory();
+</script>
+
+</body>
+</html>

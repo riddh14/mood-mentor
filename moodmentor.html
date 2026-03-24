@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MoodMentor</title>
+<style>
+    body {
+        background-color: #121212;
+        color: white;
+        font-family: Arial;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        width: 350px;
+        background: #1e1e1e;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 0 10px #000;
+    }
+
+    h2 {
+        text-align: center;
+        color: #00adb5;
+    }
+
+    #chatbox {
+        height: 300px;
+        overflow-y: auto;
+        border: 1px solid #333;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+    }
+
+    .user {
+        text-align: right;
+        color: #00adb5;
+        margin: 5px;
+    }
+
+    .bot {
+        text-align: left;
+        color: #eeeeee;
+        margin: 5px;
+    }
+
+    input {
+        width: 75%;
+        padding: 10px;
+        border-radius: 10px;
+        border: none;
+        outline: none;
+    }
+
+    button {
+        padding: 10px;
+        border: none;
+        border-radius: 10px;
+        background: #00adb5;
+        color: white;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #008c94;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🧠 MoodMentor</h2>
+
+    <div id="chatbox"></div>
+
+    <input type="text" id="userInput" placeholder="How are you feeling?" />
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+function sendMessage() {
+    let input = document.getElementById("userInput").value;
+    if (input === "") return;
+
+    addMessage(input, "user");
+    let response = getMoodResponse(input.toLowerCase());
+    setTimeout(() => addMessage(response, "bot"), 500);
+
+    document.getElementById("userInput").value = "";
+}
+
+function addMessage(message, sender) {
+    let chatbox = document.getElementById("chatbox");
+    let div = document.createElement("div");
+    div.className = sender;
+    div.innerText = message;
+    chatbox.appendChild(div);
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+function getMoodResponse(input) {
+
+    // SAD
+    if (input.includes("sad") || input.includes("depressed") || input.includes("cry")) {
+        return "😔 I'm here for you. Try listening to calming music or talk to someone you trust.";
+    }
+
+    // STRESS
+    else if (input.includes("stress") || input.includes("tired") || input.includes("pressure")) {
+        return "😣 Take a deep breath. Try a 5-minute break or short walk.";
+    }
+
+    // ANGRY
+    else if (input.includes("angry") || input.includes("mad")) {
+        return "😡 Pause for a moment. Try breathing exercises to calm yourself.";
+    }
+
+    // HAPPY
+    else if (input.includes("happy") || input.includes("good") || input.includes("great")) {
+        return "😊 That's awesome! Keep doing what makes you happy!";
+    }
+
+    // DEFAULT
+    else {
+        return "🤖 I understand. Tell me more about how you're feeling.";
+    }
+}
+</script>
+
+</body>
+</html>
